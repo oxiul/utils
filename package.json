@@ -1,0 +1,48 @@
+{
+	"name": "@oxiul/utils",
+	"private": true,
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/oxiul/utils.git"
+	},
+	"workspaces": [
+		"packages/*"
+	],
+	"type": "module",
+	"scripts": {
+		"build": "bun run --workspaces build",
+		"changeset": "changeset add",
+		"deps": "knip",
+		"format": "oxfmt --write",
+		"format:verify": "oxfmt --check",
+		"lint": "oxlint",
+		"lint:fix": "oxlint --fix",
+		"oxiul:verify": "oxiul verify",
+		"typecheck": "bun check",
+		"workflows": "oxiul workflows --verify",
+		"workflows:generate": "oxiul workflows --generate"
+	},
+	"devDependencies": {
+		"@arethetypeswrong/core": "^0.18.5",
+		"@changesets/changelog-github": "^2.0.1",
+		"@changesets/cli": "^3.1.0",
+		"@oxiul/configs": "^0.4.2",
+		"@types/bun": "^1.4.5",
+		"eslint-plugin-package-json": "^1.15.0",
+		"knip": "^6.51.1",
+		"oxfmt": "^0.81.0",
+		"oxlint": "^1.96.0",
+		"oxlint-plugin-eslint": "^1.96.0",
+		"oxlint-tsgolint": "^7.0.2009",
+		"publint": "^0.3.25",
+		"tsdown": "^0.23.8"
+	},
+	"engines": {
+		"node": "26"
+	},
+	"packageManager": "bun@1.4.4",
+	"trustedDependencies": [
+		"@oxiul/configs"
+	]
+}
