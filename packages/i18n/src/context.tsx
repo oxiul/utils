@@ -84,7 +84,7 @@ export const createI18nContext = <D extends ReturnType<typeof getDomain>>({
 	};
 	return {
 		Provider: ({ children }: PropsWithChildren) => (
-			<I18nextProvider i18n={instance}> {children} </I18nextProvider>
+			<I18nextProvider i18n={instance}>{children}</I18nextProvider>
 		),
 		getNamespacedTranslation: <N extends Namespace>(namespace: N) =>
 			instance.getFixedT(instance.language, namespace),

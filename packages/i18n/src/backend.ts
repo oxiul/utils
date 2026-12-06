@@ -1,4 +1,4 @@
-import type { BackendModule } from "i18next";
+import type { BackendModule, ResourceKey } from "i18next";
 
 import type { Language, Namespace, NamespaceBundle } from "./domain";
 
@@ -29,3 +29,18 @@ export const getBackendModule = (
 	},
 	type: "backend",
 });
+
+export const getBackendClient =
+	(
+		prefix: string,
+		getPath: (request: BackendRequest) => string,
+	): ResourceFetcher =>
+	async ({ language, namespace }) => {
+		const response = await fetch(prefix + getPath({ language, namespace }));
+		if (!response.ok) {
+			throw new Error(
+				`Error while fetching translation file ${language}/${namespace}: [${response.status}] ${response.statusText}`,
+			);
+		}
+		return response.json() as Promise<ResourceKey>;
+	};

@@ -2,7 +2,8 @@ import fs from "node:fs/promises";
 
 import type { ResourceKey } from "i18next";
 
-import type { BackendRequest, ResourceFetcher } from "./backend";
+// oxlint-disable-next-line import/no-relative-parent-imports
+import type { BackendRequest, ResourceFetcher } from "../backend";
 
 export const getBackendServer =
 	(

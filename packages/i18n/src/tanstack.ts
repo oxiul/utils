@@ -1,12 +1,11 @@
 import { createIsomorphicFn } from "@tanstack/react-start";
 import type { AnyRouter } from "@tanstack/router-core";
 
-import { getBackendModule } from "./backend";
+import { getBackendClient, getBackendModule } from "./backend";
 import type { BackendRequest } from "./backend";
-import { getBackendClient } from "./backend-client";
-import { getBackendServer } from "./backend-server";
 import type { I18nContext, SerializedI18nData } from "./context";
 import type { Namespace } from "./domain";
+import { getBackendServer } from "./server/backend";
 import { empty } from "./utils/utils";
 
 type BackendOptions<N extends Namespace = Namespace> = {

@@ -14,6 +14,6 @@ export default getLintConfig({
 		"oxc/no-barrel-file": "off",
 	},
 	serverSide: {
-		files: ["**/*.config.ts", "packages/i18n/src/backend-server.ts"],
+		files: ["**/*.config.ts", "**/server/**/*"],
 	},
 });
