@@ -10,11 +10,14 @@ import type { Language, Namespace, NamespaceBundle, getDomain } from "./domain";
 const addFormatters = (instance: i18n, baseLanguage: Language) => {
 	// oxlint-disable-next-line typescript/no-non-null-assertion
 	const formatter = instance.services.formatter!;
-	formatter.add("and", (messages: string[], lng) => {
+	formatter.add("and", (messages: string | string[], language) => {
+		if (!Array.isArray(messages)) {
+			return messages;
+		}
 		if (!("ListFormat" in Intl)) {
 			return messages.join(", ");
 		}
-		return new Intl.ListFormat(lng || baseLanguage).format(messages);
+		return new Intl.ListFormat(language || baseLanguage).format(messages);
 	});
 	formatter.add(
 		// Inline plural format
