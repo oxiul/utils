@@ -37,7 +37,8 @@ export const setupI18nTanstackIntegration = <TRouter extends AnyRouter>({
 	i18nContext,
 	backend,
 }: IntegrationOptions<TRouter>) => {
-	i18nContext.instance.use(getBackendModule(resourceFetcher(backend)));
+	// oxlint-disable-next-line no-underscore-dangle
+	i18nContext._instance.use(getBackendModule(resourceFetcher(backend)));
 	const initializePromise = i18nContext.initialize();
 	const originalDehydrate = router.options.dehydrate || empty;
 	const originalHydrate = router.options.hydrate || empty;

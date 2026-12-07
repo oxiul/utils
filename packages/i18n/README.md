@@ -68,13 +68,8 @@ const i18nContext = createI18nContext({
 	backend: import.meta.env.SSR
 		? getBackendServer(absoluteLocaleDir, getLocalePath)
 		: getBackendClient(absoluteLocaleDir, getLocalePath),
-	beforeInit: (instance) => {
-		console.log("Before initialization", instance);
-	},
-	onInit: async (instance) => {
-		console.log("On initialization", instance);
-	},
 });
+i18nContext.on("init", () => console.log("On initialization"));
 // You may want to not await for this on server to let it initialize on the background
 await i18nContext.initialize();
 
@@ -82,7 +77,6 @@ await i18nContext.initialize();
 const serializedI18nData = i18nContext.serializeContext();
 // On client, before hydration
 await i18nContext.loadResources(serializedI18nData);
-await i18nContext.instance.changeLanguage(serializedI18nData.language);
 ```
 
 ### Tanstack integration
