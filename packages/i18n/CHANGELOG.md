@@ -1,5 +1,11 @@
 # @oxiul/i18n
 
+## 0.3.0
+
+### Minor Changes
+
+- [`36b9960`](https://github.com/oxiul/utils/commit/36b99605a299bb0266e177821d4b4543360fa7e5) Thanks [@luixo](https://github.com/luixo)! - Fixed events & change language function
+
 ## 0.2.0
 
 ### Minor Changes
