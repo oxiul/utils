@@ -22,7 +22,7 @@
     },
     "packages/i18n": {
       "name": "@oxiul/i18n",
-      "version": "0.1.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/react": "^19",
         "cookie": "^2.0.2",
@@ -45,6 +45,17 @@
         "@tanstack/react-start",
         "@tanstack/router-core",
       ],
+    },
+    "packages/storage": {
+      "name": "@oxiul/storage",
+      "version": "0.0.0",
+      "dependencies": {
+        "@standard-schema/spec": "^1.1.0",
+        "@types/react": "^19",
+      },
+      "peerDependencies": {
+        "react": "^19",
+      },
     },
   },
   "trustedDependencies": [
@@ -328,6 +339,8 @@
     "@oxiul/configs": ["@oxiul/configs@0.4.2", "", { "dependencies": { "@crustjs/core": "^0.5.6", "@crustjs/extensions": "^0.5.6", "@github-actions-workflow-ts/lib": "^2.6.1", "cosmiconfig": "^10.0.1", "listr2": "^11.4.0", "oxlint-plugin-eslint": "^1.88.0", "semver": "^7.8.5", "yaml": "^2.9.1", "zod": "^4.6.7" }, "peerDependencies": { "knip": "^6.42.0", "oxfmt": "^0.73.0", "oxlint": "^1.88.0" }, "hasInstallScript": true, "bin": { "oxiul": "dist/bin.mjs" } }, "sha512-v9MGaTt5CEwoZEPXa6nL8Gs+pHsnZ+WpiB0q78sI10HweCgOFO4ZNaBEthEgb+F14hiYWi790P9LpKWfLrpzag=="],
 
     "@oxiul/i18n": ["@oxiul/i18n@workspace:packages/i18n"],
+
+    "@oxiul/storage": ["@oxiul/storage@workspace:packages/storage"],
 
     "@oxlint-tsgolint/darwin-arm64": ["@oxlint-tsgolint/darwin-arm64@7.0.2009", "", { "os": "darwin", "cpu": "arm64" }, "sha512-yPUFODKwEHNvSI54M6samyEAkjwe+Tt+MgPy5k6f2tojZ1YIEufwubkY7B8Ry2EJ3uOBGwO+lrHTfd3d3/LNeg=="],
 
