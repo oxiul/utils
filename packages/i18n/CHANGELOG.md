@@ -1,5 +1,11 @@
 # @oxiul/i18n
 
+## 0.4.1
+
+### Patch Changes
+
+- [`e9b4e18`](https://github.com/oxiul/utils/commit/e9b4e18e0e0219bc4ca374198b9ad25b5a9c0f80) Thanks [@luixo](https://github.com/luixo)! - Proper types returned from Tanstack integration
+
 ## 0.4.0
 
 ### Minor Changes
