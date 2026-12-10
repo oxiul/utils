@@ -6,7 +6,7 @@ import { Fragment } from "react";
 import { getBackendClient } from "./backend";
 import type { BackendRequest } from "./backend";
 import { createI18nContext } from "./context";
-import type { SerializedI18nData } from "./context";
+import type { I18nContext, SerializedI18nData } from "./context";
 import type { Domain, Namespace } from "./domain";
 import { getLanguageFromRequest } from "./extraction";
 import { getBackendServer } from "./server/backend";
@@ -39,7 +39,12 @@ export const setupI18nTanstackIntegration = ({
 	domain,
 	cookieName,
 	backend,
-}: IntegrationOptions) => {
+}: IntegrationOptions): {
+	applyI18nContext: <TRouter extends AnyRouter>(
+		router: TRouter,
+	) => Promise<void>;
+	i18nContext: I18nContext;
+} => {
 	const i18nContext = createI18nContext({
 		backend: backend ? resourceFetcher(backend) : undefined,
 		domain,
