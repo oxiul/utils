@@ -43,19 +43,32 @@ const getLanguagesFromTags = (tags: readonly string[]) => {
 	});
 };
 
-const getCookies = (headers: Headers | undefined) => {
+const getCookie = async (headers: Headers | undefined, cookieName: string) => {
 	if (!headers) {
 		if (typeof window === "undefined") {
-			return "";
+			return;
 		}
-		return document.cookie;
+		try {
+			if (!("cookieStore" in window)) {
+				const cookies = parseCookie(document.cookie);
+				return cookies[cookieName];
+			}
+			const cookieEntry = await window.cookieStore.get(cookieName);
+			return cookieEntry?.value;
+		} catch (error) {
+			if (error instanceof DOMException && error.name === "SecurityError") {
+				return;
+			}
+			throw error;
+		}
 	}
-	return headers.get("cookie") ?? "";
+	const cookies = parseCookie(headers.get("cookie") ?? "");
+	return cookies[cookieName];
 };
 
 type Strategy = "cookie" | "header" | "baseLocale";
 const defaultStrategies: Strategy[] = ["cookie", "header", "baseLocale"];
-export const getLanguageFromRequest = ({
+export const getLanguageFromRequest = async ({
 	headers,
 	cookieName,
 	domain,
@@ -65,17 +78,16 @@ export const getLanguageFromRequest = ({
 	cookieName?: string;
 	domain: ReturnType<typeof getDomain>;
 	strategies?: Strategy[];
-}): Language => {
+}): Promise<Language> => {
 	for (const strategy of strategies) {
 		switch (strategy) {
 			case "cookie": {
 				if (!cookieName) {
 					break;
 				}
-				const cookies = parseCookie(getCookies(headers));
-				const cookieLanguage = cookies[cookieName] ?? "";
-				if (domain.isLanguage(cookieLanguage)) {
-					return cookieLanguage;
+				const languageCookie = (await getCookie(headers, cookieName)) ?? "";
+				if (domain.isLanguage(languageCookie)) {
+					return languageCookie;
 				}
 				break;
 			}

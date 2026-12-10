@@ -54,7 +54,7 @@ const domain = getDomain({
 
 const onRequest = async (request?: Request) => {
 	const isServer = typeof window === "undefined";
-	const initialLanguage = getLanguageFromRequest({
+	const initialLanguage = await getLanguageFromRequest({
 		domain,
 		headers: isServer && request ? request.headers : undefined,
 		cookieName: "my-lang-cookie",
@@ -96,7 +96,7 @@ const getLocalePath = ({ language, namespace }) =>
 	(import.meta.env.SSR ? path.join(import.meta.dirname, "../../") : "/") +
 	`locales/${language}/${namespace}.json`;
 
-export function getRouter() {
+export const getRouter = async () => {
 	const { applyI18nContext, i18nContext } = setupI18nTanstackIntegration({
 		domain,
 		cookieName: "app-language",
@@ -105,7 +105,7 @@ export function getRouter() {
 	// Use i18nContext here if needed
 
 	const router = createRouter({ routeTree });
-	applyI18nContext(router);
+	await applyI18nContext(router);
 	return router;
-}
+};
 ```

@@ -44,12 +44,14 @@ export const setupI18nTanstackIntegration = ({
 		backend: backend ? resourceFetcher(backend) : undefined,
 		domain,
 	});
-	const initialLanguage = getLanguageFromRequest({
-		cookieName,
-		domain,
-		headers: getIsomorphicHeaders(),
-	});
-	const applyI18nContext = <TRouter extends AnyRouter>(router: TRouter) => {
+	const applyI18nContext = async <TRouter extends AnyRouter>(
+		router: TRouter,
+	) => {
+		const initialLanguage = await getLanguageFromRequest({
+			cookieName,
+			domain,
+			headers: getIsomorphicHeaders(),
+		});
 		const initializePromise = i18nContext.initialize(initialLanguage);
 		const originalDehydrate = router.options.dehydrate || empty;
 		const originalHydrate = router.options.hydrate || empty;
