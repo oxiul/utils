@@ -65,6 +65,8 @@ export const getDomain = (
 		Object.keys(opts.namespaces).includes(input as Namespace),
 });
 
+export type Domain = ReturnType<typeof getDomain>;
+
 declare module "i18next" {
 	// oxlint-disable-next-line typescript/consistent-type-definitions
 	interface CustomTypeOptions {

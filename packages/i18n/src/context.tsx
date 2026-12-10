@@ -40,11 +40,9 @@ const addFormatters = (instance: i18n, baseLanguage: Language) => {
 
 export const createI18nContext = <D extends ReturnType<typeof getDomain>>({
 	domain,
-	initialLanguage,
 	backend,
 }: {
 	domain: D;
-	initialLanguage: Language;
 	backend?: Parameters<typeof getBackendModule>[0];
 }) => {
 	const instance = createInstance({
@@ -66,27 +64,39 @@ export const createI18nContext = <D extends ReturnType<typeof getDomain>>({
 		init: () => void;
 		changeLanguage: (language: Language) => void;
 	}>();
-	let initializePromise: Promise<void> | undefined = undefined;
-	const ensureInitialized = async (language: Language = initialLanguage) => {
-		if (!initializePromise) {
-			initializePromise = new Promise((resolve, reject) => {
-				void instance.init({ lng: language }, (error: Error | undefined) => {
-					if (error) {
-						reject(error);
-						return;
-					}
-					addFormatters(instance, domain.baseLanguage);
-					instance.on("languageChanged", (nextLanguage) => {
-						if (domain.isLanguage(nextLanguage)) {
-							queueMicrotask(() => events.emit("changeLanguage", nextLanguage));
-						}
-					});
-					resolve();
-					events.emit("init");
-				});
-			});
+	let initializationPromise: Promise<void> | undefined = undefined;
+	const initialize = (initialLanguage: Language) => {
+		initializationPromise ??= Promise.resolve().then(
+			() =>
+				new Promise<void>((resolve, reject) => {
+					void instance.init(
+						{ lng: initialLanguage },
+						(error: Error | undefined) => {
+							if (error) {
+								reject(error);
+								return;
+							}
+							addFormatters(instance, domain.baseLanguage);
+							instance.on("languageChanged", (nextLanguage) => {
+								if (domain.isLanguage(nextLanguage)) {
+									queueMicrotask(() =>
+										events.emit("changeLanguage", nextLanguage),
+									);
+								}
+							});
+							resolve();
+							events.emit("init");
+						},
+					);
+				}),
+		);
+		return initializationPromise;
+	};
+	const getInitializationPromise = () => {
+		if (!initializationPromise) {
+			throw new Error("Call initialize(initialLanguage) first.");
 		}
-		return initializePromise;
+		return initializationPromise;
 	};
 	// oxlint-disable-next-line sort-keys
 	return {
@@ -99,9 +109,9 @@ export const createI18nContext = <D extends ReturnType<typeof getDomain>>({
 		getNamespacedTranslation: <N extends Namespace>(namespace: N) =>
 			instance.getFixedT(instance.language, namespace),
 		getTranslation: (): TFunction => instance.getFixedT(instance.language),
-		initialize: () => ensureInitialized(initialLanguage),
+		initialize,
 		loadNamespaces: async (...namespaces: Namespace[]) => {
-			await ensureInitialized();
+			await getInitializationPromise();
 			return new Promise<void>((resolve, reject) => {
 				void instance.loadNamespaces(
 					[domain.defaultNamespace, ...namespaces],
@@ -116,11 +126,11 @@ export const createI18nContext = <D extends ReturnType<typeof getDomain>>({
 			});
 		},
 		changeLanguage: async (language: Language) => {
-			await ensureInitialized(language);
+			await getInitializationPromise();
 			await instance.changeLanguage(language);
 		},
 		loadResources: async ({ language, data }: SerializedI18nData) => {
-			await ensureInitialized(language);
+			await getInitializationPromise();
 			for (const [lng, namespaces] of Object.entries(data)) {
 				if (namespaces === undefined) {
 					continue;

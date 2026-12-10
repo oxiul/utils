@@ -40,61 +40,72 @@ import {
 	createI18nContext,
 	getDomain,
 	getLanguageFromRequest,
-	getBackendServer,
 	getBackendClient,
 } from "@oxiul/i18n";
+import { getBackendServer } from "@oxiul/i18n/server";
 
+// Both on client and server
 const domain = getDomain({
 	baseLanguage: "en",
 	languages: { en: true, fr: true, es: true },
 	defaultNamespace: "common",
 	namespaces: { common: true, specific: true },
 });
-// Both on client and server
-const initialLanguage = getLanguageFromRequest({
-	domain,
-	// getRequest might be a framework-provided function
-	headers: import.meta.env.SSR ? getRequest().headers : undefined,
-	cookieName: "my-lang-cookie",
-});
-const getLocalePath = ({ language, namespace }) =>
-	`locales/${language}/${namespace}.json`;
-const absoluteLocaleDir = import.meta.env.SSR
-	? path.join(import.meta.dirname, "../../")
-	: "/";
-const i18nContext = createI18nContext({
-	domain,
-	initialLanguage,
-	backend: import.meta.env.SSR
-		? getBackendServer(absoluteLocaleDir, getLocalePath)
-		: getBackendClient(absoluteLocaleDir, getLocalePath),
-});
-i18nContext.on("init", () => console.log("On initialization"));
-// You may want to not await for this on server to let it initialize on the background
-await i18nContext.initialize();
 
-// On server, after render
-const serializedI18nData = i18nContext.serializeContext();
-// On client, before hydration
-await i18nContext.loadResources(serializedI18nData);
+const onRequest = async (request?: Request) => {
+	const isServer = typeof window === "undefined";
+	const initialLanguage = getLanguageFromRequest({
+		domain,
+		headers: isServer && request ? request.headers : undefined,
+		cookieName: "my-lang-cookie",
+	});
+	const getLocalePath = ({ language, namespace }) =>
+		(isServer ? path.join(import.meta.dirname, "../../") : "/") +
+		`locales/${language}/${namespace}.json`;
+	const i18nContext = createI18nContext({
+		domain,
+		backend: (isServer ? getBackendServer : getBackendClient)(getLocalePath),
+	});
+	if (isServer) {
+		i18nContext.on("init", () => console.log("On initialization"));
+		await i18nContext.initialize(initialLanguage);
+		const html = renderHtml(); // e.g. React generation
+		const serializedI18nData = i18nContext.serializeContext();
+		return {
+			html,
+			dehydratedState: serializedI18nData,
+		};
+	} else {
+		const { dehydratedState: serializedI18nData } = extractFromHtml(); // e.g. JSON.parse(document.querySelector(..).innerHTML)
+		await i18nContext.initialize(initialLanguage);
+		await i18nContext.loadResources(serializedI18nData);
+	}
+};
 ```
 
 ### Tanstack integration
 
-Use a separate entrypoint with Tanstack Router / Start:
+Use a separate entrypoint with Tanstack Start:
 
 ```typescript
+import { getDomain } from "@oxiul/i18n";
 import { setupI18nTanstackIntegration } from "@oxiul/i18n/tanstack";
+import { createRouter } from "@tanstack/react-router";
 
-const i18nContext = createI18nContext(...);
-const router = createTanStackRouter(...);
-setupI18nTanstackIntegration({
-	router,
-	i18nContext,
-	backend: {
-		getLocalePath: ({ language, namespace }) => `locales/${language}/${namespace}.json`,
-		serverPrefix: "../../",
-		clientPrefix: "/",
-	},
-});
+const getLocalePath = ({ language, namespace }) =>
+	(import.meta.env.SSR ? path.join(import.meta.dirname, "../../") : "/") +
+	`locales/${language}/${namespace}.json`;
+
+export function getRouter() {
+	const { applyI18nContext, i18nContext } = setupI18nTanstackIntegration({
+		domain,
+		cookieName: "app-language",
+		backend: { getLocalePath },
+	});
+	// Use i18nContext here if needed
+
+	const router = createRouter({ routeTree });
+	applyI18nContext(router);
+	return router;
+}
 ```

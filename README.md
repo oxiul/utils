@@ -7,7 +7,7 @@ Utils in `@oxiul` workspace.
 A small utility package to manage i18n type-safe way. Included:
 
 - Basic React support
-- Tanstack Router support
+- Tanstack Start support
 - Type-safe plural formatting
 - Language detection via different strategies
 - Backend module to load JSONs universally

@@ -62,13 +62,16 @@ export const getLanguageFromRequest = ({
 	strategies = defaultStrategies,
 }: {
 	headers: Headers | undefined;
-	cookieName: string;
+	cookieName?: string;
 	domain: ReturnType<typeof getDomain>;
 	strategies?: Strategy[];
 }): Language => {
 	for (const strategy of strategies) {
 		switch (strategy) {
 			case "cookie": {
+				if (!cookieName) {
+					break;
+				}
 				const cookies = parseCookie(getCookies(headers));
 				const cookieLanguage = cookies[cookieName] ?? "";
 				if (domain.isLanguage(cookieLanguage)) {
